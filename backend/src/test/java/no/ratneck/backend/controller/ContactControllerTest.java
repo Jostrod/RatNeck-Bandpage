@@ -3,15 +3,20 @@ package no.ratneck.backend.controller;
 
 import no.ratneck.backend.config.SecurityConfig;
 import no.ratneck.backend.dto.ContactRequestDTO;
+import no.ratneck.backend.service.ContactService;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
 import org.springframework.context.annotation.Import;
 import org.springframework.http.MediaType;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 import tools.jackson.databind.ObjectMapper;
 
-import static org.springframework.test.web.client.match.MockRestRequestMatchers.content;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.verify;
+
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -26,12 +31,17 @@ public class ContactControllerTest {
     @Autowired
     private ObjectMapper objectMapper;
 
+    @MockitoBean
+    private ContactService contactService;
+
     @Test
     public void given_valid_request_when_post_contact_returns_no_content()throws Exception{
         ContactRequestDTO requestDTO = new ContactRequestDTO("email@email.com", "This is a message, hello!");
 
         mvc.perform(post("/api/contact").contentType(MediaType.APPLICATION_JSON).content(objectMapper.writeValueAsString(requestDTO)))
                 .andExpect(status().isNoContent());
+
+        verify(contactService).sendContactEmail(requestDTO);
 
     }
 
@@ -41,6 +51,8 @@ public class ContactControllerTest {
 
         mvc.perform(post("/api/contact").contentType(MediaType.APPLICATION_JSON).content(objectMapper.writeValueAsString(requestDTO)))
                 .andExpect(status().isBadRequest());
+
+        verify(contactService, never()).sendContactEmail(any(ContactRequestDTO.class));
     }
 
     @Test
@@ -49,6 +61,7 @@ public class ContactControllerTest {
 
         mvc.perform(post("/api/contact").contentType(MediaType.APPLICATION_JSON).content(objectMapper.writeValueAsString(requestDTO)))
                 .andExpect(status().isBadRequest());
+        verify(contactService, never()).sendContactEmail(any(ContactRequestDTO.class));
     }
 
     @Test
