@@ -64,7 +64,7 @@ public class GlobalExceptionHandler {
     }
 
 
-    @ExceptionHandler(MailException.class)
+ @ExceptionHandler(MailException.class)
     public ResponseEntity<ErrorResponse> handleMailException(MailException exception, HttpServletRequest request){
         logger.error("Error in handleMailException:", exception);
         return ResponseEntity.status(HttpStatus.SERVICE_UNAVAILABLE).body(new ErrorResponse(
@@ -75,4 +75,6 @@ public class GlobalExceptionHandler {
                 request.getRequestURI()
         ));
     }
+
+
 }
