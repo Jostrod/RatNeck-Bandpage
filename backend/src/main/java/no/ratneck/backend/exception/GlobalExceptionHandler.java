@@ -6,6 +6,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.mail.MailException;
 import org.springframework.validation.FieldError;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
@@ -60,11 +61,20 @@ public class GlobalExceptionHandler {
                 exception.getMessage(),
                 request.getRequestURI()
         ));
-
-
-
-
-
-
     }
+
+
+ @ExceptionHandler(MailException.class)
+    public ResponseEntity<ErrorResponse> handleMailException(MailException exception, HttpServletRequest request){
+        logger.error("Error in handleMailException:", exception);
+        return ResponseEntity.status(HttpStatus.SERVICE_UNAVAILABLE).body(new ErrorResponse(
+                HttpStatus.SERVICE_UNAVAILABLE.value(),
+                LocalDateTime.now(),
+                HttpStatus.SERVICE_UNAVAILABLE.getReasonPhrase(),
+                "Could not send email, please try again later",
+                request.getRequestURI()
+        ));
+    }
+
+
 }
