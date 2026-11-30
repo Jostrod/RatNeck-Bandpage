@@ -9,16 +9,19 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
 import org.springframework.context.annotation.Import;
 import org.springframework.http.MediaType;
+import org.springframework.mail.MailException;
+import org.springframework.mail.MailSendException;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 import tools.jackson.databind.ObjectMapper;
 
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.Mockito.never;
-import static org.mockito.Mockito.verify;
 
+import static org.mockito.Mockito.*;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 @WebMvcTest(value = ContactController.class, properties = "ADMIN_PASSWORD=test")
@@ -70,6 +73,17 @@ public class ContactControllerTest {
 
      mvc.perform(post("/api/concerts").contentType(MediaType.APPLICATION_JSON).content(objectMapper.writeValueAsString(requestDTO)))
              .andExpect(status().isUnauthorized());
+    }
+
+    @Test
+    public void given_service_unavailable_when_post_contact_returns_service_unavailable()throws Exception{
+        ContactRequestDTO requestDTO = new ContactRequestDTO("email@email.com", "This is a message");
+
+        doThrow(new MailSendException("Could not send mail")).when(contactService).sendContactEmail(requestDTO);
+
+        mvc.perform(post("/api/contact").contentType(MediaType.APPLICATION_JSON).content(objectMapper.writeValueAsString(requestDTO)))
+                        .andExpect(status().isServiceUnavailable())
+                        .andExpect(jsonPath("$.message").value("Could not send email, please try again later"));
     }
 
 
