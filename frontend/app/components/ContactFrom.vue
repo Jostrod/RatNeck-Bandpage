@@ -39,7 +39,7 @@ async function handleSend() {
     return;
   }
   try {
-    const response = await $fetch("http://localhost:8080/api/contact", {
+      await $fetch("http://localhost:8080/api/contact", {
       method: "POST",
       headers: {
         "content-type": "application/json",
